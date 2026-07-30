@@ -91,6 +91,26 @@ class ACMOJClient:
 
         return result
 
+    def submit_code(self, problem_id: int, language: str, code_text: str) -> Optional[Dict]:
+        """Submit raw code text to ACMOJ.
+
+        Parameters:
+            problem_id: The ACMOJ problem ID.
+            language: The language identifier, e.g., 'mov'.
+            code_text: The source text to submit.
+
+        Returns:
+            Parsed JSON dict from the server if successful, otherwise None.
+        """
+        data = {
+            "language": language,
+            "code": code_text,
+        }
+        result = self._make_request("POST", f"/problem/{problem_id}/submit", data=data)
+        if result and 'id' in result:
+            self._save_submission_id(result['id'])
+        return result
+
     def get_submission_detail(self, submission_id: int) -> Optional[Dict]:
         return self._make_request("GET", f"/submission/{submission_id}")
 
